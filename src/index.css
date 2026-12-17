@@ -1,0 +1,56 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "Beachday";
+  src: url("/fonts/beachday.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Coolvetica";
+  src: url("/fonts/coolvetica.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+@layer base {
+  body {
+    font-family: "Coolvetica", system-ui, sans-serif;
+    background-color: #dbff66;
+    color: #f31313ff;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: "Beachday", sans-serif;
+  }
+}
+
+/* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #dbff66;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #f31313;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #c00f0f;
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #f31313 #dbff66;
+}
