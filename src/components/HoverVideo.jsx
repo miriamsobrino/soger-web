@@ -1,7 +1,20 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
-export default function HoverVideo({ src, start = 0 }) {
+export default function HoverVideo({ src, start = 0, onReady }) {
   const ref = useRef(null);
+  const reported = useRef(false);
+
+  // Avisa una sola vez de que este vídeo ya está listo
+  const report = () => {
+    if (reported.current) return;
+    reported.current = true;
+    onReady?.();
+  };
+
+  // Por si el vídeo ya estaba cargado (caché) antes de engancharse los eventos
+  useEffect(() => {
+    if (ref.current && ref.current.readyState >= 2) report();
+  }, []);
 
   const showThumbnail = () => {
     const v = ref.current;
@@ -16,7 +29,7 @@ export default function HoverVideo({ src, start = 0 }) {
   const stop = () => {
     ref.current.pause();
     showThumbnail();
-  }; // ← stop se cierra aquí
+  };
 
   return (
     <video
@@ -28,6 +41,9 @@ export default function HoverVideo({ src, start = 0 }) {
       playsInline
       preload="metadata"
       onLoadedMetadata={showThumbnail}
+      onLoadedData={report}
+      onSeeked={report}
+      onError={report}
       onMouseEnter={play}
       onMouseLeave={stop}
     />
