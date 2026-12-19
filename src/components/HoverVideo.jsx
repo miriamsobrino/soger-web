@@ -9,10 +9,15 @@ export default function HoverVideo({ src, start = 0 }) {
     typeof window !== "undefined" &&
     window.matchMedia("(hover: none), (pointer: coarse)").matches;
 
-  // Carga el vídeo cuando se acerca a la pantalla
+  // Carga de vídeos
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
+
+    if (!isTouchDevice) {
+      setShouldLoad(true);
+      return;
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -21,13 +26,13 @@ export default function HoverVideo({ src, start = 0 }) {
           observer.disconnect();
         }
       },
-      { rootMargin: "300px" },
+      { rootMargin: "1000px 0px" },
     );
 
     observer.observe(video);
 
     return () => observer.disconnect();
-  }, []);
+  }, [isTouchDevice]);
 
   // Muestra el fotograma elegido
   const showThumbnail = () => {
@@ -44,7 +49,7 @@ export default function HoverVideo({ src, start = 0 }) {
 
   const play = () => {
     const video = ref.current;
-    if (!video) return;
+    if (!video || isTouchDevice) return;
 
     video.play().catch(() => {});
   };
@@ -56,27 +61,6 @@ export default function HoverVideo({ src, start = 0 }) {
     video.pause();
   };
 
-  // Reproducción automática en dispositivos táctiles
-  useEffect(() => {
-    const video = ref.current;
-    if (!video || !shouldLoad || !isTouchDevice) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          play();
-        } else {
-          stop();
-        }
-      },
-      { threshold: 0.5 },
-    );
-
-    observer.observe(video);
-
-    return () => observer.disconnect();
-  }, [shouldLoad, isTouchDevice]);
-
   return (
     <video
       ref={ref}
@@ -87,10 +71,10 @@ export default function HoverVideo({ src, start = 0 }) {
       muted
       loop
       playsInline
-      preload="none"
+      preload="auto"
       onLoadedMetadata={showThumbnail}
-      onMouseEnter={!isTouchDevice ? play : undefined}
-      onMouseLeave={!isTouchDevice ? stop : undefined}
+      onMouseEnter={play}
+      onMouseLeave={stop}
     />
   );
 }
