@@ -10,9 +10,9 @@ export default function Media({
 
   const containerRef = useRef(null);
   const videoRef = useRef(null);
+  const visibleRef = useRef(priority);
 
   const [shouldLoad, setShouldLoad] = useState(priority || !isVideo);
-  const [isVisible, setIsVisible] = useState(priority);
 
   useEffect(() => {
     if (!isVideo || priority) return;
@@ -20,7 +20,7 @@ export default function Media({
     const element = containerRef.current;
     if (!element) return;
 
-    // Cargar el vídeo antes de que entre en pantalla
+    // Carga anticipada
     const loadObserver = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -31,10 +31,24 @@ export default function Media({
       { rootMargin: "400px" },
     );
 
-    // Reproducir solamente cuando esté visible
-    const playObserver = new IntersectionObserver(([entry]) => {
-      setIsVisible(entry.isIntersecting);
-    });
+    // Control de reproducción
+    const playObserver = new IntersectionObserver(
+      ([entry]) => {
+        const video = videoRef.current;
+        visibleRef.current = entry.isIntersecting;
+
+        if (!video) return;
+
+        if (entry.isIntersecting) {
+          if (video.readyState >= 2) {
+            video.play().catch(console.warn);
+          }
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0.1 },
+    );
 
     loadObserver.observe(element);
     playObserver.observe(element);
@@ -45,22 +59,11 @@ export default function Media({
     };
   }, [isVideo, priority]);
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video || !shouldLoad) return;
-
-    if (isVisible) {
-      video.play().catch(() => {});
-    } else {
-      video.pause();
-    }
-  }, [shouldLoad, isVisible]);
-
-  const playWhenReady = () => {
+  const handleCanPlay = () => {
     const video = videoRef.current;
 
-    if (video && isVisible) {
-      video.play().catch(() => {});
+    if (video && visibleRef.current) {
+      video.play().catch(console.warn);
     }
   };
 
@@ -71,19 +74,19 @@ export default function Media({
           ref={videoRef}
           src={shouldLoad ? src : undefined}
           className="h-full w-full rounded-lg object-cover"
+          autoPlay
           loop
           muted
           playsInline
           preload={priority ? "auto" : "none"}
-          onCanPlay={playWhenReady}
+          onCanPlay={handleCanPlay}
         />
       ) : (
         <img
           src={src}
           alt={alt}
           className="h-full w-full rounded-lg object-cover"
-          loading={priority ? "eager" : "lazy"}
-          fetchPriority={priority ? "high" : "auto"}
+          loading="lazy"
           decoding="async"
         />
       )}
