@@ -55,11 +55,10 @@ function releaseGlobalSlot() {
 }
 
 // ---- Loader dentro del grid ----
-// Envuelve el grid: muestra el spinner centrado en su área hasta que
-// todos los vídeos tengan su primer fotograma.
+// Muestra el spinner hasta que el primer vídeo tenga su fotograma.
 export function VideoGrid({ children, className = "" }) {
-  const { total, done } = useSyncExternalStore(subscribe, getState, getState);
-  const loading = total === 0 || done < total;
+  const { done } = useSyncExternalStore(subscribe, getState, getState);
+  const loading = done === 0;
 
   return (
     <div className={`relative ${className}`}>
