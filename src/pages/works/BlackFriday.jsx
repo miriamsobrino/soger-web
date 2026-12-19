@@ -19,13 +19,19 @@ export default function BlackFriday() {
       <Media src={cover} />
 
       {/* Bento: 4 columnas, filas de 10rem de alto */}
-      <div className="grid auto-rows-[10rem] grid-cols-4 gap-4">
-        <Media src={v1} className="col-span-2 row-span-2" />
-        <Media src={v2} className="row-span-2" />
-        <Media src={v3} className="row-span-3" />
-        <Media src={v5} className="row-span-3" />
-        <Media src={v4} className="col-span-2 row-span-3" />
-        <Media src={v6} className="row-span-2" />
+      <div className="lg:auto-rows-[10rem] flex flex-col gap-8 lg:grid lg:grid-cols-4 lg:gap-4">
+        <Media
+          src={v1}
+          className="order-1 lg:order-none col-span-2 row-span-2"
+        />
+        <Media src={v2} className="order-2 lg:order-none row-span-2" />
+        <Media src={v3} className="order-3 lg:order-none  row-span-3" />
+        <Media src={v5} className="order-5 lg:order-none row-span-3" />
+        <Media
+          src={v4}
+          className="order-4 lg:order-none  col-span-2 row-span-3"
+        />
+        <Media src={v6} className="hidden md:block row-span-2" />
       </div>
       <div className="text-center">
         <p className="font-title text-3xl ">Thanks for watching!</p>

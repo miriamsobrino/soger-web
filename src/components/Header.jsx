@@ -13,7 +13,7 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const linkClass = ({ isActive }) =>
-    `${isActive ? "underline underline-offset-4 font-bold" : ""}
+    `${isActive ? "md:underline md:underline-offset-4 font-bold" : ""}
      md:hover:underline md:hover:underline-offset-4 md:hover:-translate-y-[2.5px]`;
 
   return (
@@ -58,7 +58,7 @@ export default function Header() {
                 to={to}
                 end={to === "/"}
                 className={({ isActive }) =>
-                  `${isActive ? "font-bold underline underline-offset-4" : ""}
+                  `${isActive ? "font-bold " : ""}
                    w-full text-right border-b border-text py-4 last:border-b-0`
                 }
                 onClick={() => setMenuOpen(false)}

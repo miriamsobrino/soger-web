@@ -27,7 +27,7 @@ export default function Works() {
 
       {/* La cuadrícula se carga siempre, pero no se ve hasta que esté todo listo */}
       <div
-        className={`grid w-full grid-cols-3 gap-4 transition-opacity duration-500 ${
+        className={`grid w-full grid-cols-1 lg:grid-cols-3 gap-4 transition-opacity duration-500 ${
           ready ? "opacity-100" : "opacity-0"
         }`}
       >
