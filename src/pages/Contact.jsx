@@ -10,7 +10,7 @@ const socials = [
 export default function Contact() {
   return (
     <div className="relative flex flex-col gap-4 w-full items-center justify-center px-8 pb-6">
-      <h2 className="text-4xl bg-text text-white px-4 absolute top-[230px] z-10 -rotate-1">
+      <h2 className="text-4xl bg-text text-white px-4 absolute 2xl:top-[230px] lg:top-40 z-10 -rotate-1">
         Contact
       </h2>
       <div className="bg-white  p-10  flex flex-col justify-center items-center gap-4 rounded-xl -rotate-1 ">
