@@ -16,7 +16,7 @@ export default function BlackFriday() {
       </Link>
 
       {/* Portada a todo el ancho */}
-      <Media src={cover} />
+      <Media src={cover} priority />
 
       {/* Bento: 4 columnas, filas de 10rem de alto */}
       <div className="lg:auto-rows-[10rem] flex flex-col gap-8 lg:grid lg:grid-cols-4 lg:gap-4">
