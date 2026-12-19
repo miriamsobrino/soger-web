@@ -46,10 +46,14 @@ function releaseGlobalSlot() {
 }
 
 // ---- Loader dentro del grid ----
-// Muestra el spinner hasta que el primer vídeo tenga su fotograma.
+// Número de vídeos que deben estar listos para quitar el loader
+const MIN_LOADED = 3;
+
 export function VideoGrid({ children, className = "" }) {
-  const { done } = useSyncExternalStore(subscribe, getState, getState);
-  const loading = done === 0;
+  const { total, done } = useSyncExternalStore(subscribe, getState, getState);
+  // Si hay menos de 3 vídeos en total, basta con que carguen todos
+  const needed = Math.min(MIN_LOADED, total || MIN_LOADED);
+  const loading = done < needed;
 
   return (
     <div className={`relative ${className}`}>
