@@ -18,34 +18,25 @@ function subscribe(listener) {
 
 const getState = () => state;
 
-// ---- Cola global de carga ----
-const MAX_CONCURRENT = 3;
+// ---- Cola global de carga (por orden) ----
+// 1 = estrictamente en orden. Súbelo a 2 si quieres algo más de velocidad
+// (el orden de inicio se mantiene, pero pueden terminar desordenados).
+const MAX_CONCURRENT = 1;
 const pending = new Set();
 let active = 0;
-
-// Menor número = mayor prioridad
-function priority(el) {
-  const r = el.getBoundingClientRect();
-  if (r.bottom < 0) return 100000 + Math.abs(r.bottom); // por encima: último
-  return Math.max(r.top, 0); // visible o debajo: cuanto más cerca, antes
-}
+let orderCounter = 0;
 
 function processQueue() {
   while (active < MAX_CONCURRENT && pending.size) {
-    let best = null;
-    let bestScore = Infinity;
-
+    // Siempre el siguiente en orden de montaje (el primero del grid)
+    let next = null;
     for (const item of pending) {
-      const score = priority(item.el);
-      if (score < bestScore) {
-        best = item;
-        bestScore = score;
-      }
+      if (!next || item.order < next.order) next = item;
     }
 
-    pending.delete(best);
+    pending.delete(next);
     active++;
-    best.start();
+    next.start();
   }
 }
 
@@ -95,6 +86,7 @@ export default function HoverVideo({ src, start = 0 }) {
 
     const item = {
       el,
+      order: orderCounter++,
       started: false,
       slotReleased: false,
       finished: false,
@@ -102,7 +94,7 @@ export default function HoverVideo({ src, start = 0 }) {
       start() {
         item.started = true;
         setShouldLoad(true);
-        // Seguridad: si un vídeo tarda demasiado, no bloquea al resto ni al loader
+        // Seguridad: si un vídeo tarda demasiado, no bloquea al resto
         timeout = setTimeout(() => item.finish(), 15000);
       },
 
@@ -155,8 +147,13 @@ export default function HoverVideo({ src, start = 0 }) {
     videoRef.current?.play().catch(() => {});
   };
 
+  // Al quitar el cursor: pausa y vuelve al fotograma 0
   const stop = () => {
-    videoRef.current?.pause();
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.pause();
+    video.currentTime = 0;
   };
 
   const videoSrc = shouldLoad ? `${src}#t=${start || 0.001}` : undefined;
