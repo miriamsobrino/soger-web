@@ -1,51 +1,96 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-export default function HoverVideo({ src, start = 0, onReady }) {
+export default function HoverVideo({ src, start = 0 }) {
   const ref = useRef(null);
-  const reported = useRef(false);
+  const [shouldLoad, setShouldLoad] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
-  // Avisa una sola vez de que este vídeo ya está listo
-  const report = () => {
-    if (reported.current) return;
-    reported.current = true;
-    onReady?.();
-  };
+  const isTouchDevice =
+    typeof window !== "undefined" &&
+    window.matchMedia("(hover: none), (pointer: coarse)").matches;
 
-  // Por si el vídeo ya estaba cargado (caché) antes de engancharse los eventos
+  // Carga el vídeo cuando se acerca a la pantalla
   useEffect(() => {
-    if (ref.current && ref.current.readyState >= 2) report();
+    const video = ref.current;
+    if (!video) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "300px" },
+    );
+
+    observer.observe(video);
+
+    return () => observer.disconnect();
   }, []);
 
+  // Muestra el fotograma elegido
   const showThumbnail = () => {
-    const v = ref.current;
-    v.currentTime = Math.min(start || 0.001, Math.max(v.duration - 0.1, 0));
+    const video = ref.current;
+    if (!video || !Number.isFinite(video.duration)) return;
+
+    video.currentTime = Math.min(
+      start || 0.001,
+      Math.max(video.duration - 0.1, 0),
+    );
+
+    setLoaded(true);
   };
 
   const play = () => {
-    ref.current.currentTime = 0;
-    ref.current.play().catch(() => {});
+    const video = ref.current;
+    if (!video) return;
+
+    video.play().catch(() => {});
   };
 
   const stop = () => {
-    ref.current.pause();
-    showThumbnail();
+    const video = ref.current;
+    if (!video) return;
+
+    video.pause();
   };
+
+  // Reproducción automática en dispositivos táctiles
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || !shouldLoad || !isTouchDevice) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          play();
+        } else {
+          stop();
+        }
+      },
+      { threshold: 0.5 },
+    );
+
+    observer.observe(video);
+
+    return () => observer.disconnect();
+  }, [shouldLoad, isTouchDevice]);
 
   return (
     <video
       ref={ref}
-      src={src}
-      className="aspect-video w-full rounded-lg object-cover"
+      src={shouldLoad ? src : undefined}
+      className={`aspect-video w-full rounded-lg object-cover transition-opacity duration-700 ease-in-out ${
+        loaded ? "opacity-100" : "opacity-0"
+      }`}
       muted
       loop
       playsInline
-      preload="metadata"
+      preload="none"
       onLoadedMetadata={showThumbnail}
-      onLoadedData={report}
-      onSeeked={report}
-      onError={report}
-      onMouseEnter={play}
-      onMouseLeave={stop}
+      onMouseEnter={!isTouchDevice ? play : undefined}
+      onMouseLeave={!isTouchDevice ? stop : undefined}
     />
   );
 }
