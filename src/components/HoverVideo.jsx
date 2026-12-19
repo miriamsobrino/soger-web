@@ -5,16 +5,16 @@ export default function HoverVideo({ src, start = 0 }) {
   const [shouldLoad, setShouldLoad] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
-  const isTouchDevice =
-    typeof window !== "undefined" &&
-    window.matchMedia("(hover: none), (pointer: coarse)").matches;
-
   // Carga de vídeos
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
 
-    if (!isTouchDevice) {
+    const isDesktop = window.matchMedia(
+      "(hover: hover) and (pointer: fine)",
+    ).matches;
+
+    if (isDesktop) {
       setShouldLoad(true);
       return;
     }
@@ -26,13 +26,13 @@ export default function HoverVideo({ src, start = 0 }) {
           observer.disconnect();
         }
       },
-      { rootMargin: "1000px 0px" },
+      { rootMargin: "1500px 0px" },
     );
 
     observer.observe(video);
 
     return () => observer.disconnect();
-  }, [isTouchDevice]);
+  }, []);
 
   // Muestra el fotograma elegido
   const showThumbnail = () => {
@@ -49,7 +49,7 @@ export default function HoverVideo({ src, start = 0 }) {
 
   const play = () => {
     const video = ref.current;
-    if (!video || isTouchDevice) return;
+    if (!video) return;
 
     video.play().catch(() => {});
   };
