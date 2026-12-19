@@ -5,12 +5,22 @@ export default function HoverVideo({ src, start = 0 }) {
   const videoRef = useRef(null);
   const [shouldLoad, setShouldLoad] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [canHover, setCanHover] = useState(true);
 
-  // Carga anticipada: solo cuando está cerca de entrar en pantalla
   useEffect(() => {
     const el = wrapperRef.current;
     if (!el) return;
 
+    const hover = window.matchMedia("(hover: hover)").matches;
+    setCanHover(hover);
+
+    // Escritorio: cargar todos directamente
+    if (hover) {
+      setShouldLoad(true);
+      return;
+    }
+
+    // Móvil: cargar a medida que se acerca a la pantalla
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -18,26 +28,12 @@ export default function HoverVideo({ src, start = 0 }) {
           observer.disconnect();
         }
       },
-      { rootMargin: "300px 0px" },
+      { rootMargin: "1500px 0px" },
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-
-  // Muestra el fotograma elegido
-  const showThumbnail = () => {
-    const video = videoRef.current;
-    if (!video || !Number.isFinite(video.duration)) return;
-
-    const target = Math.min(start || 0.001, Math.max(video.duration - 0.1, 0));
-
-    if (Math.abs(video.currentTime - target) < 0.01) {
-      setLoaded(true);
-      return;
-    }
-    video.currentTime = target;
-  };
 
   const play = () => {
     videoRef.current?.play().catch(() => {});
@@ -47,25 +43,26 @@ export default function HoverVideo({ src, start = 0 }) {
     videoRef.current?.pause();
   };
 
+  const videoSrc = shouldLoad ? `${src}#t=${start || 0.001}` : undefined;
+
   return (
     <div
       ref={wrapperRef}
-      onMouseEnter={play}
-      onMouseLeave={stop}
+      onMouseEnter={canHover ? play : undefined}
+      onMouseLeave={canHover ? stop : undefined}
       className="aspect-video w-full overflow-hidden rounded-lg"
     >
       <video
         ref={videoRef}
-        src={shouldLoad ? src : undefined}
+        src={videoSrc}
         className={`h-full w-full object-cover transition-opacity duration-700 ease-in-out ${
           loaded ? "opacity-100" : "opacity-0"
         }`}
         muted
         loop
         playsInline
-        preload="metadata"
-        onLoadedMetadata={showThumbnail}
-        onSeeked={() => setLoaded(true)}
+        preload={canHover ? "metadata" : "auto"}
+        onLoadedData={() => setLoaded(true)}
       />
     </div>
   );
