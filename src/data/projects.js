@@ -1,6 +1,6 @@
 // Carga automáticamente todos los archivos de src/assets/projects/*/*
 const files = import.meta.glob(
-  "../assets/projects/*/*.{mp4,webm,webp,jpg,jpeg,png,gif}",
+  "../assets/projects/*/*.{webm,webp,jpg,jpeg,png,gif}",
   { eager: true, query: "?url", import: "default" },
 );
 
