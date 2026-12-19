@@ -1,4 +1,22 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+// ---- Estado global de carga (para el loader) ----
+let total = 0;
+let done = 0;
+let state = { total: 0, done: 0 };
+const listeners = new Set();
+
+function emit() {
+  state = { total, done };
+  listeners.forEach((l) => l());
+}
+
+function subscribe(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+const getState = () => state;
 
 // ---- Cola global de carga ----
 const MAX_CONCURRENT = 3;
@@ -31,36 +49,42 @@ function processQueue() {
   }
 }
 
-function enqueue(item) {
-  pending.add(item);
-  processQueue();
-}
-
-function dequeue(item) {
-  pending.delete(item);
-}
-
-function release() {
+function releaseGlobalSlot() {
   active = Math.max(0, active - 1);
   processQueue();
+}
+
+// ---- Loader dentro del grid ----
+// Envuelve el grid: muestra el spinner centrado en su área hasta que
+// todos los vídeos tengan su primer fotograma.
+export function VideoGrid({ children, className = "" }) {
+  const { total, done } = useSyncExternalStore(subscribe, getState, getState);
+  const loading = total === 0 || done < total;
+
+  return (
+    <div className={`relative ${className}`}>
+      {loading && (
+        <div
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 flex h-[70vh] items-center justify-center"
+          role="status"
+          aria-label="Loading"
+        >
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-text/20 border-t-text" />
+        </div>
+      )}
+      {children}
+    </div>
+  );
 }
 
 // ---- Componente ----
 export default function HoverVideo({ src, start = 0 }) {
   const wrapperRef = useRef(null);
   const videoRef = useRef(null);
-  const slotRef = useRef({ started: false, released: false });
+  const itemRef = useRef(null);
   const [shouldLoad, setShouldLoad] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [canHover, setCanHover] = useState(true);
-
-  const releaseSlot = () => {
-    const slot = slotRef.current;
-    if (slot.started && !slot.released) {
-      slot.released = true;
-      release();
-    }
-  };
 
   useEffect(() => {
     const el = wrapperRef.current;
@@ -68,42 +92,64 @@ export default function HoverVideo({ src, start = 0 }) {
 
     setCanHover(window.matchMedia("(hover: hover)").matches);
 
-    const slot = slotRef.current;
     let timeout;
 
     const item = {
       el,
-      start: () => {
-        slot.started = true;
+      started: false,
+      slotReleased: false,
+      finished: false,
+
+      start() {
+        item.started = true;
         setShouldLoad(true);
-        // Seguridad: si un vídeo tarda demasiado, libera el hueco
-        timeout = setTimeout(releaseSlot, 10000);
+        // Seguridad: si un vídeo tarda demasiado, no bloquea al resto ni al loader
+        timeout = setTimeout(() => item.finish(), 15000);
+      },
+
+      finish() {
+        clearTimeout(timeout);
+        if (item.started && !item.slotReleased) {
+          item.slotReleased = true;
+          releaseGlobalSlot();
+        }
+        if (!item.finished) {
+          item.finished = true;
+          done++;
+          emit();
+        }
       },
     };
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          enqueue(item);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "1500px 0px" },
-    );
+    itemRef.current = item;
 
-    observer.observe(el);
+    total++;
+    emit();
+    pending.add(item);
+    processQueue();
 
     return () => {
-      observer.disconnect();
       clearTimeout(timeout);
-      dequeue(item);
-      releaseSlot();
+      pending.delete(item);
+
+      if (item.started && !item.slotReleased) {
+        item.slotReleased = true;
+        releaseGlobalSlot();
+      }
+
+      total--;
+      if (item.finished) done--;
+      emit();
     };
   }, []);
 
   const handleReady = () => {
     setLoaded(true);
-    releaseSlot();
+    itemRef.current?.finish();
+  };
+
+  const handleError = () => {
+    itemRef.current?.finish();
   };
 
   const play = () => {
@@ -134,7 +180,7 @@ export default function HoverVideo({ src, start = 0 }) {
         playsInline
         preload="auto"
         onLoadedData={handleReady}
-        onError={releaseSlot}
+        onError={handleError}
       />
     </div>
   );

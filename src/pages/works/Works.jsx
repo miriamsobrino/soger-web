@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { projects } from "../../data/projects";
-import HoverVideo from "../../components/HoverVideo";
+import HoverVideo, { VideoGrid } from "../../components/HoverVideo";
 
 export default function Works() {
   return (
@@ -9,13 +9,15 @@ export default function Works() {
         Works
       </h2>
 
-      <div className="grid w-full grid-cols-1 lg:grid-cols-3 gap-4">
-        {projects.map((p) => (
-          <Link key={p.slug} to={`/works/${p.slug}`} className="block">
-            <HoverVideo src={p.cover} start={p.start} />
-          </Link>
-        ))}
-      </div>
+      <VideoGrid className="w-full">
+        <div className="grid w-full grid-cols-1 gap-4 lg:grid-cols-3">
+          {projects.map((p) => (
+            <Link key={p.slug} to={`/works/${p.slug}`} className="block">
+              <HoverVideo src={p.cover} start={p.start} />
+            </Link>
+          ))}
+        </div>
+      </VideoGrid>
     </div>
   );
 }
