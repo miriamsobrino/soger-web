@@ -9,7 +9,7 @@ export default function AboutMe() {
         About me
       </h2>
 
-      <div className="bg-white flex flex-col w-full md:flex-row gap-8 md:gap-20 justify-left items-center mt-12 md:mt-0 lg:mt-16 2xl:mt-0  mb-12 px-4 pt-8 md:p-10 md:pr-60 pb-20 md:pb-10 rounded-xl -rotate-1">
+      <div className="bg-white flex flex-col max-x-6xl md:flex-row gap-8 md:gap-20 justify-left items-center mt-12 md:mt-0 lg:mt-16 2xl:mt-0  mb-12 px-4 pt-8 md:p-10 md:pr-60 pb-20 md:pb-10 rounded-xl -rotate-1">
         <div className="w-full md:max-w-lg space-y-4">
           <p className="font-title text-6xl">
             Hi! <span className="inline-block rotate-90">&nbsp;=)</span>
@@ -56,7 +56,7 @@ export default function AboutMe() {
 
         <img
           src={clip}
-          className="w-8 h-auto absolute -top-2 right-10 md:-top-6"
+          className="w-8 h-auto absolute -top-2 right-6 md:right-10 md:-top-6"
           alt="Clip image"
         />
 
