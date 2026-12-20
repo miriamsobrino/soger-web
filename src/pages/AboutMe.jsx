@@ -1,8 +1,33 @@
+import { useEffect, useState } from "react";
 import foto from "../assets/images/FOTO-SOGER.webp";
 import clip from "../assets/images/clip.webp";
 import arrow from "../assets/images/arrow.webp";
+import Loader from "../components/Loader"; // ajusta la ruta al loader que ya usas
+
+const preload = (src) =>
+  new Promise((resolve) => {
+    const img = new Image();
+    img.onload = img.onerror = resolve; // con onerror evitamos que se quede cargando para siempre
+    img.src = src;
+  });
 
 export default function AboutMe() {
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    Promise.all([foto, clip, arrow].map(preload)).then(() => {
+      if (!cancelled) setLoaded(true);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!loaded) return <Loader />;
+
   return (
     <div className="relative flex flex-col gap-4 w-full items-center justify-center px-3 md:px-8 pt-16 md:pt-0 pb-12">
       <h2 className="text-4xl bg-text text-white px-4 absolute top-24 md:top-auto lg:top-12 2xl:top-24 z-10 -rotate-1">
