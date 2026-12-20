@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import foto from "../assets/images/FOTO-SOGER.webp";
 import clip from "../assets/images/clip.webp";
 import arrow from "../assets/images/arrow.webp";
-import Loader from "../components/Loader"; // ajusta la ruta al loader que ya usas
+import Loader from "../components/Loader";
 
 const preload = (src) =>
   new Promise((resolve) => {
@@ -67,7 +67,9 @@ export default function AboutMe() {
           </p>
 
           <p className="font-bold">
-            <span>➜</span> hello@soger.es
+            <a href="mailto:hello@soger.es">
+              <span>➜</span> hello@soger.es
+            </a>
           </p>
         </div>
 
