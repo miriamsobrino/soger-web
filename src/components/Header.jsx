@@ -18,7 +18,10 @@ export default function Header() {
 
   return (
     <header className="relative grid grid-cols-2 md:grid-cols-3 items-center px-5 md:px-8 py-2">
-      <h1 className="text-4xl md:text-5xl select-none">SOGER</h1>
+      <h1 className="text-4xl md:text-5xl select-none">
+        {" "}
+        <Link to="/">SOGER</Link>
+      </h1>
 
       <Monkey className="hidden md:block -my-6 justify-self-center pt-3" />
 
