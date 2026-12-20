@@ -83,7 +83,7 @@ export default function AboutMe() {
 
         <img
           src={clip}
-          className="w-8 h-auto absolute -top-8 right-6 md:right-10 md:-top-6"
+          className="w-8 h-auto absolute -top-6 right-6 md:right-10 md:-top-6"
           alt="Clip image"
         />
 
