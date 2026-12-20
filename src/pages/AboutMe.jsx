@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import foto from "../assets/images/FOTO-SOGER.webp";
+import foto from "../assets/images/foto-soger.webp";
 import clip from "../assets/images/clip.webp";
 import arrow from "../assets/images/arrow.webp";
 import Loader from "../components/Loader";
@@ -30,7 +30,7 @@ export default function AboutMe() {
 
   return (
     <div className="relative flex flex-col gap-4 w-full items-center justify-center px-3 md:px-8 pt-0 md:pt-0 pb-12">
-      <h2 className="text-4xl bg-text text-white px-4 absolute top-8 md:top-auto lg:top-12 2xl:top-24 z-10 -rotate-1">
+      <h2 className="text-4xl bg-text text-white px-4 absolute top-8 md:top-72 lg:top-12 2xl:top-24 z-10 -rotate-1">
         About me
       </h2>
 
@@ -83,7 +83,7 @@ export default function AboutMe() {
 
         <img
           src={clip}
-          className="w-8 h-auto absolute -top-2 right-6 md:right-10 md:-top-6"
+          className="w-8 h-auto absolute -top-6 right-6 md:right-10 md:-top-6"
           alt="Clip image"
         />
 
