@@ -13,20 +13,19 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const linkClass = ({ isActive }) =>
-    `${isActive ? "md:underline md:underline-offset-4 font-bold" : ""}
-     md:hover:underline md:hover:underline-offset-4 md:hover:-translate-y-[2.5px]`;
+    `${isActive ? "xl:underline xl:underline-offset-4 font-bold" : ""}
+     lg:hover:underline lg:hover:underline-offset-4 lg:hover:-translate-y-[2.5px]`;
 
   return (
-    <header className="relative grid grid-cols-2 md:grid-cols-3 items-center px-5 md:px-8 py-2">
+    <header className="relative grid grid-cols-2 lg:grid-cols-3 items-center px-5 md:px-8 py-2">
       <h1 className="text-4xl md:text-5xl select-none">
-        {" "}
         <Link to="/">SOGER</Link>
       </h1>
 
-      <Monkey className="hidden md:block -my-6 justify-self-center pt-3" />
+      <Monkey className="hidden lg:block -my-6 justify-self-center pt-3" />
 
       {/* Menú escritorio */}
-      <nav className="hidden md:flex justify-self-end gap-6 uppercase">
+      <nav className="hidden lg:flex justify-self-end gap-6 uppercase">
         {links.map(({ to, label }) => (
           <NavLink key={to} to={to} end={to === "/"} className={linkClass}>
             {label}
@@ -39,14 +38,14 @@ export default function Header() {
         onClick={() => setMenuOpen(!menuOpen)}
         aria-label="Toggle menu"
         aria-expanded={menuOpen}
-        className="md:hidden justify-self-end text-3xl"
+        className="lg:hidden justify-self-end text-3xl"
       >
         {menuOpen ? "×" : "☰"}
       </button>
 
       {/* Menú móvil */}
       <div
-        className={`absolute top-full left-0 z-50 w-full overflow-hidden bg-background shadow-md md:hidden
+        className={`absolute top-full left-0 z-50 w-full overflow-hidden bg-background shadow-md lg:hidden
           transition-[max-height,opacity] duration-500 ease-in-out
           ${menuOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0 pointer-events-none"}`}
       >
