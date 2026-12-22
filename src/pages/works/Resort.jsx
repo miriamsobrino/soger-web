@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import Media from "../../components/Media";
 
-import cover from "../../assets/projects/resort-day/cover.mp4";
+import cover from "../../assets/projects/resort-day/cover.webm";
 
 export default function Resort() {
   return (
@@ -11,7 +11,7 @@ export default function Resort() {
       </Link>
 
       {/* Portada a todo el ancho */}
-      <Media src={cover} />
+      <Media src={cover} priority autoplay={false} />
 
       {/* Bento: 4 columnas, filas de 10rem de alto */}
       <div className="grid auto-rows-[10rem] grid-cols-4 gap-4"></div>

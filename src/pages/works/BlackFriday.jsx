@@ -1,13 +1,13 @@
 import { Link } from "react-router-dom";
 import Media from "../../components/Media";
 
-import cover from "../../assets/projects/black-friday/cover.mp4";
-import v1 from "../../assets/projects/black-friday/01.mp4";
-import v2 from "../../assets/projects/black-friday/02.mp4";
-import v3 from "../../assets/projects/black-friday/03.mp4";
-import v4 from "../../assets/projects/black-friday/04.mp4";
-import v5 from "../../assets/projects/black-friday/05.png";
-import v6 from "../../assets/projects/black-friday/06.png";
+import cover from "../../assets/projects/black-friday/cover.webm";
+import v1 from "../../assets/projects/black-friday/01.webm";
+import v2 from "../../assets/projects/black-friday/02.webm";
+import v3 from "../../assets/projects/black-friday/03.webm";
+import v4 from "../../assets/projects/black-friday/04.webm";
+import v5 from "../../assets/projects/black-friday/05.webp";
+import v6 from "../../assets/projects/black-friday/06.webp";
 export default function BlackFriday() {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-8 pb-10 pt-10 ">
@@ -16,7 +16,7 @@ export default function BlackFriday() {
       </Link>
 
       {/* Portada a todo el ancho */}
-      <Media src={cover} priority />
+      <Media src={cover} priority autoplay={false} />
 
       {/* Bento: 4 columnas, filas de 10rem de alto */}
       <div className="lg:auto-rows-[10rem] flex flex-col gap-8 lg:grid lg:grid-cols-4 lg:gap-4">

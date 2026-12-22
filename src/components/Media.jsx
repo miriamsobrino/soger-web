@@ -5,6 +5,7 @@ export default function Media({
   className = "",
   alt = "",
   priority = false,
+  autoplay = true,
 }) {
   const isVideo = /\.(mp4|webm)(?:$|[?#])/i.test(src);
 
@@ -31,35 +32,42 @@ export default function Media({
       { rootMargin: "400px" },
     );
 
-    // Control de reproducción
-    const playObserver = new IntersectionObserver(
-      ([entry]) => {
-        const video = videoRef.current;
-        visibleRef.current = entry.isIntersecting;
-
-        if (!video) return;
-
-        if (entry.isIntersecting) {
-          if (video.readyState >= 2) {
-            video.play().catch(console.warn);
-          }
-        } else {
-          video.pause();
-        }
-      },
-      { threshold: 0.1 },
-    );
-
     loadObserver.observe(element);
-    playObserver.observe(element);
+
+    // Control de reproducción (solo si hay autoplay)
+    let playObserver;
+
+    if (autoplay) {
+      playObserver = new IntersectionObserver(
+        ([entry]) => {
+          const video = videoRef.current;
+          visibleRef.current = entry.isIntersecting;
+
+          if (!video) return;
+
+          if (entry.isIntersecting) {
+            if (video.readyState >= 2) {
+              video.play().catch(console.warn);
+            }
+          } else {
+            video.pause();
+          }
+        },
+        { threshold: 0.1 },
+      );
+
+      playObserver.observe(element);
+    }
 
     return () => {
       loadObserver.disconnect();
-      playObserver.disconnect();
+      playObserver?.disconnect();
     };
-  }, [isVideo, priority]);
+  }, [isVideo, priority, autoplay]);
 
   const handleCanPlay = () => {
+    if (!autoplay) return;
+
     const video = videoRef.current;
 
     if (video && visibleRef.current) {
@@ -74,11 +82,12 @@ export default function Media({
           ref={videoRef}
           src={shouldLoad ? src : undefined}
           className="h-full w-full rounded-lg object-cover"
-          autoPlay
+          autoPlay={autoplay}
           loop
           muted
           playsInline
-          preload={priority ? "auto" : "none"}
+          controls={!autoplay}
+          preload={priority ? "auto" : autoplay ? "none" : "metadata"}
           onCanPlay={handleCanPlay}
         />
       ) : (
