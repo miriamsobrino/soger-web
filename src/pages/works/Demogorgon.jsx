@@ -13,8 +13,6 @@ export default function Demogorgon() {
       {/* Portada a todo el ancho */}
       <Media src={cover} priority autoplay={false} />
 
-      {/* Bento: 4 columnas, filas de 10rem de alto */}
-      <div className="grid auto-rows-[10rem] grid-cols-4 gap-4"></div>
       <div className="text-center">
         <p className="font-title text-3xl ">Thanks for watching!</p>
       </div>

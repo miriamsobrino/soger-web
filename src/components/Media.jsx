@@ -76,7 +76,7 @@ export default function Media({
   };
 
   return (
-    <div ref={containerRef} className={`h-full w-full ${className}`}>
+    <div ref={containerRef} className={`h-auto w-full ${className}`}>
       {isVideo ? (
         <video
           ref={videoRef}
