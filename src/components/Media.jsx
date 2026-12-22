@@ -81,7 +81,7 @@ export default function Media({
         <video
           ref={videoRef}
           src={shouldLoad ? src : undefined}
-          className="h-full w-full rounded-lg object-cover"
+          className="h-auto w-full rounded-lg object-cover"
           autoPlay={autoplay}
           loop
           muted
