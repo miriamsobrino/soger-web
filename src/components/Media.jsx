@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 
 export default function Media({
   src,
@@ -8,86 +8,26 @@ export default function Media({
   autoplay = true,
 }) {
   const isVideo = /\.(mp4|webm)(?:$|[?#])/i.test(src);
-
-  const containerRef = useRef(null);
   const videoRef = useRef(null);
-  const visibleRef = useRef(priority);
 
-  const [shouldLoad, setShouldLoad] = useState(priority || !isVideo);
-
-  useEffect(() => {
-    if (!isVideo || priority) return;
-
-    const element = containerRef.current;
-    if (!element) return;
-
-    // Carga anticipada
-    const loadObserver = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShouldLoad(true);
-          loadObserver.disconnect();
-        }
-      },
-      { rootMargin: "400px" },
-    );
-
-    loadObserver.observe(element);
-
-    // Control de reproducción (solo si hay autoplay)
-    let playObserver;
-
-    if (autoplay) {
-      playObserver = new IntersectionObserver(
-        ([entry]) => {
-          const video = videoRef.current;
-          visibleRef.current = entry.isIntersecting;
-
-          if (!video) return;
-
-          if (entry.isIntersecting) {
-            if (video.readyState >= 2) {
-              video.play().catch(console.warn);
-            }
-          } else {
-            video.pause();
-          }
-        },
-        { threshold: 0.1 },
-      );
-
-      playObserver.observe(element);
-    }
-
-    return () => {
-      loadObserver.disconnect();
-      playObserver?.disconnect();
-    };
-  }, [isVideo, priority, autoplay]);
-
+  // Respaldo por si el navegador no arranca el autoplay a la primera
   const handleCanPlay = () => {
-    if (!autoplay) return;
-
-    const video = videoRef.current;
-
-    if (video && visibleRef.current) {
-      video.play().catch(console.warn);
-    }
+    if (autoplay) videoRef.current?.play().catch(console.warn);
   };
 
   return (
-    <div ref={containerRef} className={`h-auto w-full ${className}`}>
+    <div className={`h-auto w-full ${className}`}>
       {isVideo ? (
         <video
           ref={videoRef}
-          src={shouldLoad ? src : undefined}
+          src={src}
           className="h-auto w-full rounded-lg object-cover"
           autoPlay={autoplay}
           loop
           muted
           playsInline
           controls={!autoplay}
-          preload={priority ? "auto" : autoplay ? "none" : "metadata"}
+          preload={autoplay || priority ? "auto" : "metadata"}
           onCanPlay={handleCanPlay}
         />
       ) : (
