@@ -26,7 +26,7 @@ const list = [
   { slug: "resort-day", title: "Resort Day" },
   { slug: "barber", title: "Barber", start: 3 },
   { slug: "demogorgon", title: "Demogorgon", start: 0.8 },
-  { slug: "a-walk-together", title: "A Walk Together", start: 2.4 },
+  { slug: "a-walk-together", title: "A Walk Together" },
   { slug: "beach-mood", title: "Beach Mood" },
 ];
 

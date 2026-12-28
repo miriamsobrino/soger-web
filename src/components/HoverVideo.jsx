@@ -79,7 +79,7 @@ export default function HoverVideo({ src, start = 0 }) {
   const [shouldLoad, setShouldLoad] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [canHover, setCanHover] = useState(true);
-
+  const startTime = start || 0.001;
   useEffect(() => {
     const el = wrapperRef.current;
     if (!el) return;
@@ -147,17 +147,21 @@ export default function HoverVideo({ src, start = 0 }) {
     itemRef.current?.finish();
   };
 
+  // Al hacer hover: empieza desde el principio
   const play = () => {
-    videoRef.current?.play().catch(() => {});
-  };
+    const video = videoRef.current;
+    if (!video) return;
 
-  // Al quitar el cursor: pausa y vuelve al fotograma 0
+    video.currentTime = 0;
+    video.play().catch(() => {});
+  };
+  // Al quitar el cursor: pausa y vuelve al fotograma de start
   const stop = () => {
     const video = videoRef.current;
     if (!video) return;
 
     video.pause();
-    video.currentTime = 0;
+    video.currentTime = startTime;
   };
 
   const videoSrc = shouldLoad ? `${src}#t=${start || 0.001}` : undefined;

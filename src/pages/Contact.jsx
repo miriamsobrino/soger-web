@@ -17,11 +17,8 @@ export default function Contact() {
         <p className="text-lg">Got an idea? Let's bring it to life!</p>
         <div className="flex flex-row gap-10 justify-center items-start">
           <div className="max-w-lg ">
-            <p className="font-title text-3xl pb-4">Email & phone</p>
+            <p className="font-title text-3xl pb-4">Email </p>
             <a href="mailto:hello@soger.es">hello@soger.es</a>
-            <a href="tel:+34603082656" className="block">
-              (+34) 603 082 656
-            </a>
           </div>
           <div className="max-w-lg ">
             <p className="font-title text-3xl pb-4">Socials</p>
