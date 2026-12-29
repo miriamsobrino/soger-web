@@ -41,8 +41,8 @@ export default function AboutMe() {
           </p>
 
           <p>
-            I'm Miriam (aka Soger), a 3D Character Designer &amp; Animator from
-            Spain.
+            I'm Miriam (aka Soger), a 3D Character Designer &amp; Animator based
+            in Spain.
           </p>
 
           <p>
